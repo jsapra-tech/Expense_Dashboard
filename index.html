@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>INR Expense Web Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="brand-mark">INR</div>
+        <div>
+          <h1>Expense Web Dashboard</h1>
+          <p id="todayLabel"></p>
+        </div>
+      </div>
+
+      <nav class="header-actions" aria-label="App sections">
+        <a href="#summary">Summary</a>
+        <a href="#insights">Insights</a>
+        <a href="#expense-log">Expense Log</a>
+      </nav>
+    </header>
+
+    <main class="app-shell">
+      <aside class="entry-panel">
+        <div class="panel-heading">
+          <h2>Add Expense</h2>
+          <p>Record INR spending for any day.</p>
+        </div>
+
+        <form id="expenseForm" class="expense-form">
+          <input type="hidden" id="expenseId" />
+
+          <label>
+            Amount
+            <div class="money-input">
+              <span>INR</span>
+              <input id="amount" type="number" min="1" step="0.01" placeholder="0.00" required />
+            </div>
+          </label>
+
+          <label>
+            Description
+            <input id="description" type="text" maxlength="80" placeholder="Lunch, auto, groceries" required />
+          </label>
+
+          <div class="form-grid">
+            <label>
+              Date
+              <input id="date" type="date" required />
+            </label>
+
+            <label>
+              Category
+              <select id="category" required>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Groceries">Groceries</option>
+                <option value="Bills">Bills</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Health">Health</option>
+                <option value="Rent">Rent</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              Payment
+              <select id="payment">
+                <option value="UPI">UPI</option>
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+                <option value="Net banking">Net banking</option>
+              </select>
+            </label>
+
+            <label>
+              Daily budget
+              <div class="money-input">
+                <span>INR</span>
+                <input id="dailyBudget" type="number" min="0" step="1" placeholder="0" />
+              </div>
+            </label>
+          </div>
+
+          <div class="button-row">
+            <button type="submit" class="primary-action" id="saveButton">
+              <span class="button-icon">+</span>
+              <span>Save expense</span>
+            </button>
+            <button type="button" class="ghost-action" id="resetButton" title="Clear form" aria-label="Clear form">
+              <span class="button-icon">x</span>
+            </button>
+          </div>
+        </form>
+      </aside>
+
+      <section class="dashboard">
+        <div class="topbar">
+          <div class="month-switcher" role="group" aria-label="Month filter">
+            <button type="button" id="prevMonth" title="Previous month" aria-label="Previous month">&lt;</button>
+            <input id="monthFilter" type="month" />
+            <button type="button" id="nextMonth" title="Next month" aria-label="Next month">&gt;</button>
+          </div>
+
+          <div class="toolbar">
+            <button type="button" id="exportCsv" title="Export CSV" aria-label="Export CSV">CSV</button>
+            <button type="button" id="exportJson" title="Export backup" aria-label="Export backup">{ }</button>
+            <label class="import-button" title="Import backup" aria-label="Import backup">
+              <input id="importJson" type="file" accept="application/json" />
+              <span>Import</span>
+            </label>
+          </div>
+        </div>
+
+        <section class="metrics-grid" id="summary" aria-label="Expense summary">
+          <article class="metric">
+            <span>Today</span>
+            <strong id="todayTotal">INR 0</strong>
+            <small id="budgetStatus"></small>
+          </article>
+          <article class="metric">
+            <span>This month</span>
+            <strong id="monthTotal">INR 0</strong>
+            <small id="monthCount">0 entries</small>
+          </article>
+          <article class="metric">
+            <span>Daily average</span>
+            <strong id="dailyAverage">INR 0</strong>
+            <small id="activeDays">0 active days</small>
+          </article>
+          <article class="metric">
+            <span>Largest spend</span>
+            <strong id="largestSpend">INR 0</strong>
+            <small id="largestSpendLabel">No expenses</small>
+          </article>
+        </section>
+
+        <section class="insights-layout" id="insights">
+          <article class="chart-panel">
+            <div class="section-heading">
+              <h2>Daily View</h2>
+              <select id="viewMode" aria-label="Daily view mode">
+                <option value="current">Current month</option>
+                <option value="last7">Last 7 days</option>
+              </select>
+            </div>
+            <div id="dailyBars" class="daily-bars" aria-live="polite"></div>
+          </article>
+
+          <article class="chart-panel">
+            <div class="section-heading">
+              <h2>Category Bar Chart</h2>
+              <span id="categoryTotal">INR 0</span>
+            </div>
+            <div id="categoryList" class="category-chart" aria-live="polite"></div>
+          </article>
+        </section>
+
+        <section class="expense-log" id="expense-log">
+          <div class="section-heading">
+            <h2>Expense Log</h2>
+            <div class="filters">
+              <input id="searchInput" type="search" placeholder="Search" aria-label="Search expenses" />
+              <select id="categoryFilter" aria-label="Filter by category">
+                <option value="All">All categories</option>
+                <option value="Food">Food</option>
+                <option value="Travel">Travel</option>
+                <option value="Groceries">Groceries</option>
+                <option value="Bills">Bills</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Health">Health</option>
+                <option value="Rent">Rent</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="expenseList" class="expense-list" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
